@@ -46,6 +46,7 @@ const ICONS: [string, ...Option[]][] = [
   ["equalizer", "rounded", "filled"],
   ["error"],
   ["expand_more"],
+  ["file_export"],
   ["fast_forward"],
   ["fast_rewind"],
   ["favorite"],
