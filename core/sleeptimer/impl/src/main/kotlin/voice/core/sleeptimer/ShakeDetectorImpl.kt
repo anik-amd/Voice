@@ -76,4 +76,3 @@ private class Motion {
     const val ACCELERATION_THRESHOLD = 0.04F
   }
 }
-

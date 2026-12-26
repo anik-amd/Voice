@@ -51,6 +51,9 @@ class MotionWindowTest {
 
   @Test
   fun `a full window of movement is a single detection`() {
-    assertEquals(expected = true, actual = (0 until 6).map { window.add((it * 40).milliseconds, moving = true) }.last())
+    assertEquals(
+      expected = true,
+      actual = (0 until 6).map { window.add((it * 40).milliseconds, moving = true) }.last(),
+    )
   }
 }
