@@ -403,6 +403,7 @@ class SleepTimerImplTest {
     assertEquals(expected = SleepTimerState.Disabled, actual = sleepTimer.state.value)
     verify(exactly = 0) { tracker.restarted(any()) }
   }
+
   @Test
   fun `with reset on motion a shake before the fade-out restarts the timer`() = testScope.runTest {
     sleepTimerPreferenceStore.updateData { it.copy(resetOnMotion = true) }
@@ -454,7 +455,4 @@ class SleepTimerImplTest {
       coVerify(exactly = 1) { playerController.pauseWithRewind(any()) }
       verify(exactly = 0) { playerController.resumeLoadedBook() }
     }
-
 }
-
-

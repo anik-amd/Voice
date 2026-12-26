@@ -73,4 +73,3 @@ private class Movement {
     const val MOVEMENT_THRESHOLD = 1.5F
   }
 }
-

@@ -165,9 +165,9 @@ class ShakeDetectorImplTest {
     repeat(4) { index ->
       val event =
         SensorEventBuilder.newBuilder(
-          accelerometer,
-          floatArrayOf(if (index % 2 == 0) 8F else -8F, 0F, SensorManager.GRAVITY_EARTH),
-        )
+            accelerometer,
+            floatArrayOf(if (index % 2 == 0) 8F else -8F, 0F, SensorManager.GRAVITY_EARTH),
+          )
           .setTimestamp((index * 100).milliseconds.inWholeNanoseconds)
           .build()
       sensorManager.sendSensorEventToListeners(event)
