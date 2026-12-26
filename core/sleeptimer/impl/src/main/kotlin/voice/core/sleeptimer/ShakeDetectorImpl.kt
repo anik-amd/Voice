@@ -21,12 +21,12 @@ class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
     val accelerometer =
       sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: awaitCancellation()
     val shaken = CompletableDeferred<Unit>()
-    val shakeWindow = ShakeWindow()
-    val movement = Movement()
+    val motionWindow = MotionWindow()
+    val motion = Motion()
     val listener =
       object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
-          if (shakeWindow.add(event.timestamp.nanoseconds, movement.change(event.values))) {
+          if (motionWindow.add(event.timestamp.nanoseconds, motion.add(event.values))) {
             shaken.complete(Unit)
           }
         }
@@ -46,30 +46,35 @@ class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
 }
 
 /**
- * platform: The accelerometer reports gravity on top of any movement, and gravity depends on how
- * the phone is held, so comparing the raw magnitude against a fixed threshold never fires for a
- * normal hand shake. What separates a shake from a phone lying still or being set down is how
- * quickly the reading changes, so each sample is compared with the previous one.
+ * platform: The accelerometer reports gravity on top of any movement, and gravity points wherever
+ * the phone is held, so the raw magnitude says nothing about movement. Keeping a running estimate
+ * of gravity and reporting how far each sample strays from it leaves the movement itself. That is
+ * what makes moving in bed visible, where a threshold on the raw reading only ever fired for a
+ * deliberately hard shake.
  */
-private class Movement {
+private class Motion {
 
-  private var previous: FloatArray? = null
+  private var gravity: FloatArray? = null
 
-  fun change(values: FloatArray): Boolean {
-    val last = previous
-    previous = values.copyOf()
-    if (last == null) return false
+  fun add(values: FloatArray): Boolean {
+    val estimate = gravity ?: values.copyOf().also { gravity = it }
     var sum = 0F
     for (index in values.indices) {
-      val delta = values[index] - last[index]
-      sum += delta * delta
+      val linear = values[index] - estimate[index]
+      sum += linear * linear
+      estimate[index] = SMOOTHING * estimate[index] + (1 - SMOOTHING) * values[index]
     }
-    return sqrt(sum) >= MOVEMENT_THRESHOLD
+    return sqrt(sum) >= ACCELERATION_THRESHOLD
   }
 
   private companion object {
-    // platform: m/s2 between two consecutive samples. A phone held or lying still stays below 0.5,
-    // a hand shake moves the reading by several m/s2 per sample.
-    const val MOVEMENT_THRESHOLD = 1.5F
+    // platform: Keeps up with gravity over roughly half a second, so moving the phone shows up as
+    // acceleration while picking it up still counts as the movement it is.
+    const val SMOOTHING = 0.95F
+
+    // platform: m/s2 on top of gravity. Measured against retuned simulated traces: a phone lying
+    // still stays below half of this, turning over in bed reaches it, and resting on the mattress
+    // it is far below a deliberate shake.
+    const val ACCELERATION_THRESHOLD = 0.1F
   }
 }

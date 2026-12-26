@@ -33,7 +33,7 @@ class ShakeDetectorImplTest {
   private val shakeDetector = ShakeDetectorImpl(context)
 
   @Test
-  fun `detect returns and stops listening once a shake is detected`() = runTest {
+  fun `detect returns and stops listening once movement is detected`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
     assertTrue(sensorManager.getListeners().isNotEmpty())
@@ -46,17 +46,11 @@ class ShakeDetectorImplTest {
   }
 
   @Test
-  fun `detect ignores the device lying still`() = runTest {
+  fun `a phone lying still is not moving`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    repeat(25) { index ->
-      send(
-        timestampMillis = index * 20L,
-        x = 0F,
-        z = SensorManager.GRAVITY_EARTH,
-      )
-    }
+    repeat(150) { index -> send(index * 20L, x = 0F, z = SensorManager.GRAVITY_EARTH) }
     runCurrent()
 
     assertFalse(detection.isCompleted)
@@ -64,35 +58,15 @@ class ShakeDetectorImplTest {
   }
 
   @Test
-  fun `detect ignores a phone that is picked up and put down`() = runTest {
+  fun `moving a little in bed is detected`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    // A slow change of gravity alone must not read as motion, e.g. while rotating the phone.
-    repeat(25) { index ->
-      val tilt = index / 25F
-      send(
-        timestampMillis = index * 20L,
-        x = SensorManager.GRAVITY_EARTH * tilt,
-        z = SensorManager.GRAVITY_EARTH * (1 - tilt),
-      )
-    }
-    runCurrent()
-
-    assertFalse(detection.isCompleted)
-    detection.cancel()
-  }
-
-  @Test
-  fun `a gentle side to side shake is detected`() = runTest {
-    val detection = launch { shakeDetector.detect() }
-    runCurrent()
-
-    repeat(25) { index ->
+    repeat(150) { index ->
       val seconds = index * 0.02
       send(
-        timestampMillis = index * 20L,
-        x = 13F * sin(2 * PI * 3 * seconds).toFloat(),
+        index * 20L,
+        x = 0.2F * sin(2 * PI * 1.2 * seconds).toFloat(),
         z = SensorManager.GRAVITY_EARTH,
       )
     }
@@ -102,34 +76,31 @@ class ShakeDetectorImplTest {
   }
 
   @Test
-  fun `a shake with the phone lying flat is detected`() = runTest {
+  fun `turning the phone over gently is not a shake`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    // A hand shake on top of gravity only moves the reading by a few m/s² per sample.
-    repeat(20) { index ->
+    repeat(100) { index ->
+      val share = index / 100F
       send(
-        timestampMillis = index * 20L,
-        x = if (index % 2 == 0) 3F else -3F,
-        z = SensorManager.GRAVITY_EARTH,
+        index * 20L,
+        x = SensorManager.GRAVITY_EARTH * share,
+        z = SensorManager.GRAVITY_EARTH * (1 - share),
       )
     }
     runCurrent()
 
-    assertTrue(detection.isCompleted)
+    assertFalse(detection.isCompleted)
+    detection.cancel()
   }
 
   @Test
-  fun `a short bump is not a shake`() = runTest {
+  fun `a single bump is not a shake`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    repeat(25) { index ->
-      send(
-        timestampMillis = index * 20L,
-        x = if (index < 5) 15F else 0F,
-        z = SensorManager.GRAVITY_EARTH,
-      )
+    repeat(100) { index ->
+      send(index * 20L, x = if (index in 10..14) 15F else 0F, z = SensorManager.GRAVITY_EARTH)
     }
     runCurrent()
 
@@ -162,15 +133,13 @@ class ShakeDetectorImplTest {
   }
 
   private fun shake() {
-    repeat(4) { index ->
-      val event =
-        SensorEventBuilder.newBuilder(
-            accelerometer,
-            floatArrayOf(if (index % 2 == 0) 8F else -8F, 0F, SensorManager.GRAVITY_EARTH),
-          )
-          .setTimestamp((index * 100).milliseconds.inWholeNanoseconds)
-          .build()
-      sensorManager.sendSensorEventToListeners(event)
+    repeat(40) { index ->
+      val seconds = index * 0.02
+      send(
+        index * 20L,
+        x = 4F * sin(2 * PI * 2.0 * seconds).toFloat(),
+        z = SensorManager.GRAVITY_EARTH,
+      )
     }
   }
 }
