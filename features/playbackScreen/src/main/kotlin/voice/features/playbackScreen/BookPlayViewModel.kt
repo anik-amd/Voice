@@ -283,7 +283,7 @@ class BookPlayViewModel(
       sleepTimerPreferenceStore.updateData { preference ->
         preference.copy(duration = newTime, autoSleepDuration = newTime)
       }
-      SleepTimerViewState(newTime)
+      SleepTimerViewState(newTime, resetOnMotion = it.resetOnMotion)
     }
   }
 
@@ -293,7 +293,7 @@ class BookPlayViewModel(
       sleepTimerPreferenceStore.updateData { preference ->
         preference.copy(duration = newTime, autoSleepDuration = newTime)
       }
-      SleepTimerViewState(newTime)
+      SleepTimerViewState(newTime, resetOnMotion = it.resetOnMotion)
     }
   }
 
@@ -542,3 +542,4 @@ private fun SleepTimerState.toViewState(): BookPlayViewState.SleepTimerViewState
     SleepTimerState.Enabled.WithEndOfChapter ->
       BookPlayViewState.SleepTimerViewState.Enabled.WithEndOfChapter
   }
+
