@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -48,8 +47,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.strings.R as StringsR
-import voice.core.ui.VoiceTheme
 import voice.core.ui.ThemedSnackbarHost
+import voice.core.ui.VoiceTheme
 import voice.features.cover.SelectCoverFromInternetViewModel.Events
 import voice.features.cover.SelectCoverFromInternetViewModel.Results
 import voice.features.cover.SelectCoverFromInternetViewModel.ViewState
@@ -255,4 +254,3 @@ private fun ListPreview() {
     )
   }
 }
-

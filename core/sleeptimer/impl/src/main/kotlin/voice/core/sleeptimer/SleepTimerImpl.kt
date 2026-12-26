@@ -114,7 +114,8 @@ internal constructor(
       Logger.i("Restarting the sleep timer, trigger=$trigger")
       tracker.restarted(trigger)
       when (trigger) {
-        RestartTrigger.ShakeWhileFading, RestartTrigger.Motion -> {
+        RestartTrigger.ShakeWhileFading,
+        RestartTrigger.Motion -> {
           playerController.record(
             ListeningEvent.Type.SleepTimerExtended,
             ListeningEvent.Source.SleepTimer,

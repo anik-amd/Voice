@@ -16,7 +16,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -50,8 +49,8 @@ import voice.core.ui.AuroraBackground
 import voice.core.ui.ConfettiState
 import voice.core.ui.EntranceState
 import voice.core.ui.MaxContentWidth
-import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.R as UiR
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.VoiceTheme
 import voice.core.ui.entrance
 import voice.core.ui.plus
@@ -298,4 +297,3 @@ fun Settings() {
   }
   Settings(viewState, viewModel, confetti, snackbarHostState)
 }
-

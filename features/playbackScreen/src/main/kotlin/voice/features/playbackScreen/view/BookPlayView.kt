@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,9 +22,9 @@ import voice.core.data.BookId
 import voice.core.data.ChapterId
 import voice.core.playback.history.PlaybackPosition
 import voice.core.ui.AuroraBackground
-import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.CoverTheme
 import voice.core.ui.LocalSharedTransitionScope
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.VoiceTheme
 import voice.core.ui.rememberAnimationClock
 import voice.features.playbackScreen.BookPlayViewState
@@ -229,4 +228,3 @@ private class BookPlayViewStatePreviewProvider : PreviewParameterProvider<BookPl
     )
   }
 }
-
