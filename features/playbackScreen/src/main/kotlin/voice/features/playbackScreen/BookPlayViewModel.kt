@@ -542,4 +542,3 @@ private fun SleepTimerState.toViewState(): BookPlayViewState.SleepTimerViewState
     SleepTimerState.Enabled.WithEndOfChapter ->
       BookPlayViewState.SleepTimerViewState.Enabled.WithEndOfChapter
   }
-
