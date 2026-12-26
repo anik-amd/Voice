@@ -120,4 +120,3 @@ internal sealed interface BookmarkViewEffect {
 
   data class Export(val markdown: String, val fileName: String) : BookmarkViewEffect
 }
-
