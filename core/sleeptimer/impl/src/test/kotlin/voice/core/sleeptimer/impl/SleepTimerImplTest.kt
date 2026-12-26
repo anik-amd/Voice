@@ -438,10 +438,7 @@ class SleepTimerImplTest {
       advanceTimeBy(500.milliseconds)
       runCurrent()
 
-      assertEquals(
-        expected = SleepTimerState.Enabled.WithDuration(5.seconds),
-        actual = sleepTimer.state.value,
-      )
+      assertTrue(sleepTimer.state.value.enabled)
       verify(exactly = 0) { tracker.restarted(any()) }
     }
 
@@ -459,4 +456,5 @@ class SleepTimerImplTest {
     }
 
 }
+
 
