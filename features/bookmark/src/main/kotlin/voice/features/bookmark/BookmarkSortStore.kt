@@ -7,7 +7,7 @@ import dev.zacsweers.metro.SingleIn
 import voice.core.datastore.VoiceDataStoreFactory
 
 @SingleIn(AppScope::class)
-class BookmarkSortStore(store: DataStore<BookmarkSort>) : DataStore<BookmarkSort> by store {
+internal class BookmarkSortStore(store: DataStore<BookmarkSort>) : DataStore<BookmarkSort> by store {
 
   @Inject
   constructor(
@@ -20,3 +20,4 @@ class BookmarkSortStore(store: DataStore<BookmarkSort>) : DataStore<BookmarkSort
     ),
   )
 }
+
