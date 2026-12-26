@@ -20,14 +20,14 @@ class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
     val sensorManager = context.getSystemService<SensorManager>() ?: awaitCancellation()
     val accelerometer =
       sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: awaitCancellation()
-    val shaken = CompletableDeferred<Unit>()
+    val moved = CompletableDeferred<Unit>()
     val motionWindow = MotionWindow()
     val motion = Motion()
     val listener =
       object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
           if (motionWindow.add(event.timestamp.nanoseconds, motion.add(event.values))) {
-            shaken.complete(Unit)
+            moved.complete(Unit)
           }
         }
 
@@ -38,7 +38,7 @@ class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
       }
     sensorManager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_GAME)
     try {
-      shaken.await()
+      moved.await()
     } finally {
       sensorManager.unregisterListener(listener)
     }
@@ -47,10 +47,9 @@ class ShakeDetectorImpl(private val context: Context) : ShakeDetector {
 
 /**
  * platform: The accelerometer reports gravity on top of any movement, and gravity points wherever
- * the phone is held, so the raw magnitude says nothing about movement. Keeping a running estimate
- * of gravity and reporting how far each sample strays from it leaves the movement itself. That is
- * what makes moving in bed visible, where a threshold on the raw reading only ever fired for a
- * deliberately hard shake.
+ * the phone is held, so the raw magnitude only crosses a high threshold during a deliberate shake.
+ * Subtracting a running estimate of gravity leaves the movement itself, which turning over in bed
+ * already produces.
  */
 private class Motion {
 
@@ -68,13 +67,13 @@ private class Motion {
   }
 
   private companion object {
-    // platform: Keeps up with gravity over roughly half a second, so moving the phone shows up as
-    // acceleration while picking it up still counts as the movement it is.
-    const val SMOOTHING = 0.95F
+    // platform: Follows gravity over roughly a tenth of a second, which keeps up with how the phone
+    // is held while leaving the movement itself in the residual.
+    const val SMOOTHING = 0.8F
 
-    // platform: m/s2 on top of gravity. Measured against retuned simulated traces: a phone lying
-    // still stays below half of this, turning over in bed reaches it, and resting on the mattress
-    // it is far below a deliberate shake.
-    const val ACCELERATION_THRESHOLD = 0.1F
+    // platform: m/s2 on top of gravity. A phone lying still sits well below this; resting it on the
+    // mattress and shifting around in bed both reach it.
+    const val ACCELERATION_THRESHOLD = 0.04F
   }
 }
+

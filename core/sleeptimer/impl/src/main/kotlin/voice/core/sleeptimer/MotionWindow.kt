@@ -40,8 +40,8 @@ internal class MotionWindow {
     val MIN_MOVING_SPAN = 200.milliseconds
     const val MIN_SAMPLES = 6
 
-    // product: Half of the samples moving means the phone is being handled for a while, which a
-    // hand resting on it or a single jolt does not reach.
-    const val MIN_MOVING_SHARE = 0.5
+    // product: A little under half of the samples moving means the phone is being handled for a while,
+    // which a phone resting on the mattress does not reach.
+    const val MIN_MOVING_SHARE = 0.4
   }
 }

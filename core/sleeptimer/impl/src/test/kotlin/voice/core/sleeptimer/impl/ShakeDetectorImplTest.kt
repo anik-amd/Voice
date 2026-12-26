@@ -76,7 +76,7 @@ class ShakeDetectorImplTest {
   }
 
   @Test
-  fun `turning the phone over gently is not a shake`() = runTest {
+  fun `turning the phone over is detected`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
@@ -90,12 +90,11 @@ class ShakeDetectorImplTest {
     }
     runCurrent()
 
-    assertFalse(detection.isCompleted)
-    detection.cancel()
+    assertTrue(detection.isCompleted)
   }
 
   @Test
-  fun `a single bump is not a shake`() = runTest {
+  fun `a bump is detected`() = runTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
@@ -104,8 +103,7 @@ class ShakeDetectorImplTest {
     }
     runCurrent()
 
-    assertFalse(detection.isCompleted)
-    detection.cancel()
+    assertTrue(detection.isCompleted)
   }
 
   @Test

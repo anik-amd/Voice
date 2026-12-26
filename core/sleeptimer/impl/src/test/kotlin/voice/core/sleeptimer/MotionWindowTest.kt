@@ -1,6 +1,7 @@
 package voice.core.sleeptimer
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -12,8 +13,10 @@ class MotionWindowTest {
   @Test
   fun `sustained movement is reported once it spans the minimum window`() {
     val results = (0 until 15).map { index -> window.add((index * 20).milliseconds, moving = true) }
-    assertTrue(results.dropLast(1).none { it })
-    assertTrue(results.last())
+
+    // Six samples are collected first, then the movement has to span 200 ms before it counts.
+    assertFalse(results.take(10).any { it })
+    assertTrue(results.drop(10).all { it })
   }
 
   @Test
@@ -44,5 +47,10 @@ class MotionWindowTest {
     repeat(20) { index -> assertFalse(window.add((index * 20).milliseconds, moving = false)) }
     assertFalse(window.add(1000.milliseconds, moving = true))
     assertFalse(window.add(1020.milliseconds, moving = true))
+  }
+
+  @Test
+  fun `a full window of movement is a single detection`() {
+    assertEquals(expected = true, actual = (0 until 6).map { window.add((it * 40).milliseconds, moving = true) }.last())
   }
 }
