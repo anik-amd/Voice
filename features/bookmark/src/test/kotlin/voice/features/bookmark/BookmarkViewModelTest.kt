@@ -118,6 +118,7 @@ class BookmarkViewModelTest {
       kioskModeFeatureFlag = KioskModeFeatureFlag(MemoryFeatureFlag(false)),
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
       historyTabOpenStore = HistoryTabOpenStore(historyTabOpenStore),
+      bookmarkSortStore = BookmarkSortStore(MemoryDataStore(BookmarkSort.Recent)),
       analytics = analytics,
       bookId = book.id,
       editBookmarkId = editBookmarkId,
@@ -785,3 +786,4 @@ class BookmarkViewModelTest {
     }
   }
 }
+

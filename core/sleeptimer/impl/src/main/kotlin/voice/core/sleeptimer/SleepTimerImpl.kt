@@ -89,12 +89,13 @@ internal constructor(
     playerController.setVolume(1F)
 
     val fadeOutDuration = fadeOutStore.data.first()
+    // product: With reset on motion on, any motion restarts the timer from the beginning, even
+    // long before it fades out. Read for every countdown, so a change applies to the next timer.
+    val resetOnMotion = sleepTimerPreferenceStore.data.first().resetOnMotion
     val trigger = coroutineScope {
-      // product: Only listen from the fade-out on, so turning over in bed while falling asleep
-      // doesn't restart the timer
       val shake = async(start = CoroutineStart.LAZY) { shakeDetector.detect() }
       val trigger =
-        countDown(end, fadeOutDuration, shake)
+        countDown(end, fadeOutDuration, shake, resetOnMotion)
           ?: run {
             playerController.setVolume(1F)
             state.value = SleepTimerState.Disabled
@@ -103,7 +104,7 @@ internal constructor(
               ListeningEvent.Source.SleepTimer,
             )
             playerController.pauseWithRewind(fadeOutDuration)
-            awaitRestart(shake)
+            if (resetOnMotion) null else awaitRestart(shake)
           }
       shake.cancel()
       trigger
@@ -113,7 +114,7 @@ internal constructor(
       Logger.i("Restarting the sleep timer, trigger=$trigger")
       tracker.restarted(trigger)
       when (trigger) {
-        RestartTrigger.ShakeWhileFading -> {
+        RestartTrigger.ShakeWhileFading, RestartTrigger.Motion -> {
           playerController.record(
             ListeningEvent.Type.SleepTimerExtended,
             ListeningEvent.Source.SleepTimer,
@@ -141,6 +142,7 @@ internal constructor(
     end: Duration,
     fadeOutDuration: Duration,
     shake: Deferred<Unit>,
+    resetOnMotion: Boolean,
   ): RestartTrigger? {
     while (true) {
       val left = end - listeningTime.elapsed
@@ -148,13 +150,19 @@ internal constructor(
       state.value = SleepTimerState.Enabled.WithDuration(left)
       listeningTime.playing.first { it != null }
       val fading = left < fadeOutDuration
-      if (fading) {
+      // product: With reset on motion, any motion restarts the timer. Otherwise only the fade-out
+      // listens, so turning over in bed while falling asleep doesn't restart it.
+      if (resetOnMotion || fading) {
         shake.start()
+      }
+      if (fading) {
         updateVolume(left, fadeOutDuration)
       }
       val interval = if (fading) 200.milliseconds else 500.milliseconds
       delay(minOf(left, interval))
-      if (shake.isCompleted) return RestartTrigger.ShakeWhileFading
+      if (shake.isCompleted) {
+        return if (resetOnMotion) RestartTrigger.Motion else RestartTrigger.ShakeWhileFading
+      }
     }
   }
 

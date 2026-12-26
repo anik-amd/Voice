@@ -1,6 +1,7 @@
 package voice.features.bookmark
 
 import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
 import voice.core.data.Bookmark
 import voice.core.ui.BookBarPin
 
@@ -37,6 +38,7 @@ internal data class BookBarViewState(
   val pinKeys: List<String>,
 )
 
+@Serializable
 internal enum class BookmarkSort {
   Recent,
   Story,

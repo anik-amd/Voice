@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,9 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -145,9 +141,6 @@ internal fun AutoSleepTimerSection(
               onTimeChange = onEndChange,
             )
           }
-          AnimatedVisibility(visible = night) {
-            ShakeHint()
-          }
           Spacer(Modifier.height(12.dp))
         }
       }
@@ -219,27 +212,6 @@ private fun TimeTile(
   }
 }
 
-/** product: Restarting the timer by shaking the phone is easy to miss, so it's pointed out here. */
-@Composable
-private fun ShakeHint() {
-  Row(
-    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Icon(
-      modifier = Modifier.size(20.dp),
-      painter = painterResource(UiR.drawable.ic_vibration),
-      contentDescription = null,
-    )
-    Text(
-      text = stringResource(StringsR.string.sleep_timer_dialog_shake_hint),
-      style = MaterialTheme.typography.bodyMedium,
-      color = LocalContentColor.current.copy(alpha = 0.8F),
-    )
-  }
-}
-
 @Composable
 @Preview
 private fun AutoSleepTimerSectionPreview() {
@@ -253,3 +225,4 @@ private fun AutoSleepTimerSectionPreview() {
     )
   }
 }
+

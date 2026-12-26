@@ -663,7 +663,8 @@
     <string name="sleep_timer.dialog.action.decrement">کوتاه تر</string>
     <string name="sleep_timer.dialog.action.increment">طولانی تر</string>
     <string name="sleep_timer.dialog.minutes_short">دقیقه</string>
-    <string name="sleep_timer.dialog.shake_hint">وقتی صدا کم می‌شود گوشی را تکان دهید، یا بلافاصله بعد از آن پخش را ادامه دهید تا تایمر دوباره شروع شود.</string>
+    <string name="sleep_timer.dialog.reset_on_motion">Reset on motion</string>
+    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer whenever your phone moves.</string>
     <string name="sleep_timer.dialog.title">تایمر خواب</string>
     <string name="sleep_timer.end_of_chapter">پایان فصل</string>
     <string name="time.relative.last_night">دیشب</string>

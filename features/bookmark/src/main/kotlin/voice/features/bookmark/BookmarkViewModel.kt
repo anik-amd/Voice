@@ -53,6 +53,7 @@ class BookmarkViewModel(
   private val kioskModeFeatureFlag: KioskModeFeatureFlag,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
   private val historyTabOpenStore: HistoryTabOpenStore,
+  private val bookmarkSortStore: BookmarkSortStore,
   private val analytics: Analytics,
   @Assisted private val bookId: BookId,
   @Assisted private val editBookmarkId: String?,
@@ -65,7 +66,6 @@ class BookmarkViewModel(
   private val viewEffectChannel = Channel<BookmarkViewEffect>(Channel.UNLIMITED)
   internal val viewEffects: Flow<BookmarkViewEffect> = viewEffectChannel.receiveAsFlow()
 
-  private var sort by mutableStateOf(BookmarkSort.Recent)
   private var selectedCategory by mutableStateOf<Bookmark.Kind?>(null)
   private var draft by mutableStateOf<Draft?>(null)
 
@@ -92,6 +92,8 @@ class BookmarkViewModel(
     val defaultSpeed = remember { lastPlaybackSpeedStore.data }.collectAsState(initial = null).value
     val historyTabOpen =
       remember { historyTabOpenStore.data }.collectAsState(initial = null).value ?: return null
+    val sort =
+      remember { bookmarkSortStore.data }.collectAsState(initial = null).value ?: return null
     val persistedBook =
       remember(bookId) { bookRepository.flow(bookId) }
         .collectAsState(initial = null)
@@ -201,7 +203,7 @@ class BookmarkViewModel(
   }
 
   internal fun onSortChange(sort: BookmarkSort) {
-    this.sort = sort
+    scope.launch { bookmarkSortStore.updateData { sort } }
   }
 
   internal fun onCategoryClick(category: Bookmark.Kind?) {

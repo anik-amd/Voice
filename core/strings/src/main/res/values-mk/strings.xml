@@ -663,7 +663,8 @@
     <string name="sleep_timer.dialog.action.decrement">Пократко</string>
     <string name="sleep_timer.dialog.action.increment">Подолго</string>
     <string name="sleep_timer.dialog.minutes_short">мин</string>
-    <string name="sleep_timer.dialog.shake_hint">Протресете го телефонот додека звукот стивнува или притиснете Пушти веднаш потоа за да го рестартирате тајмерот.</string>
+    <string name="sleep_timer.dialog.reset_on_motion">Reset on motion</string>
+    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer whenever your phone moves.</string>
     <string name="sleep_timer.dialog.title">Тајмер за спиење</string>
     <string name="sleep_timer.end_of_chapter">Крај на поглавје</string>
     <string name="time.relative.last_night">Синоќа</string>

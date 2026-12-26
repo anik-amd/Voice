@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -43,6 +44,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue.Expanded
 import androidx.compose.material3.SheetValue.Hidden
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.ripple
@@ -56,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -85,6 +88,7 @@ internal fun SleepTimerDialog(
   onDecrementSleepTime: () -> Unit,
   onAcceptSleepTime: (Duration) -> Unit,
   onAcceptSleepAtEndOfChapter: () -> Unit,
+  onResetOnMotionChange: (Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   ModalBottomSheet(
@@ -204,13 +208,34 @@ internal fun SleepTimerDialog(
         Text(text = stringResource(id = StringsR.string.sleep_timer_end_of_chapter))
       }
       Spacer(modifier = Modifier.height(16.dp))
-      Text(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(id = StringsR.string.sleep_timer_dialog_shake_hint),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-      )
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .clip(MaterialTheme.shapes.largeIncreased)
+            .toggleable(
+              value = viewState.resetOnMotion,
+              role = Role.Switch,
+              onValueChange = onResetOnMotionChange,
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1F)) {
+          Text(
+            text = stringResource(id = StringsR.string.sleep_timer_dialog_reset_on_motion),
+            style = MaterialTheme.typography.titleMedium,
+          )
+          Text(
+            text = stringResource(id = StringsR.string.sleep_timer_dialog_reset_on_motion_summary),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Switch(
+          checked = viewState.resetOnMotion,
+          onCheckedChange = null,
+        )
+      }
     }
   }
 }

@@ -23,6 +23,7 @@ import voice.core.data.BookId
 import voice.core.data.ChapterId
 import voice.core.playback.history.PlaybackPosition
 import voice.core.ui.AuroraBackground
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.CoverTheme
 import voice.core.ui.LocalSharedTransitionScope
 import voice.core.ui.VoiceTheme
@@ -71,7 +72,7 @@ internal fun BookPlayView(
       containerColor = Color.Transparent,
       contentColor = MaterialTheme.colorScheme.onSurface,
       snackbarHost = {
-        SnackbarHost(hostState = snackbarHostState)
+        ThemedSnackbarHost(hostState = snackbarHostState)
       },
       topBar = {
         if (!sideBySide) {
@@ -228,3 +229,4 @@ private class BookPlayViewStatePreviewProvider : PreviewParameterProvider<BookPl
     )
   }
 }
+

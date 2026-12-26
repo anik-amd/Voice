@@ -49,6 +49,7 @@ import voice.core.common.rootGraphAs
 import voice.core.data.BookId
 import voice.core.strings.R as StringsR
 import voice.core.ui.VoiceTheme
+import voice.core.ui.ThemedSnackbarHost
 import voice.features.cover.SelectCoverFromInternetViewModel.Events
 import voice.features.cover.SelectCoverFromInternetViewModel.Results
 import voice.features.cover.SelectCoverFromInternetViewModel.ViewState
@@ -162,7 +163,7 @@ private fun SelectCoverFromInternet(
         )
       }
     }
-    SnackbarHost(
+    ThemedSnackbarHost(
       hostState = snackbarHostState,
       modifier =
         Modifier.align(Alignment.BottomCenter)
@@ -254,3 +255,4 @@ private fun ListPreview() {
     )
   }
 }
+

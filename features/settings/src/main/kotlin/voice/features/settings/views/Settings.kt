@@ -50,6 +50,7 @@ import voice.core.ui.AuroraBackground
 import voice.core.ui.ConfettiState
 import voice.core.ui.EntranceState
 import voice.core.ui.MaxContentWidth
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.R as UiR
 import voice.core.ui.VoiceTheme
 import voice.core.ui.entrance
@@ -99,7 +100,7 @@ private fun Settings(
       containerColor = Color.Transparent,
       contentColor = MaterialTheme.colorScheme.onSurface,
       snackbarHost = {
-        SnackbarHost(hostState = snackbarHostState)
+        ThemedSnackbarHost(hostState = snackbarHostState)
       },
       topBar = {
         SettingsTopBar(
@@ -297,3 +298,4 @@ fun Settings() {
   }
   Settings(viewState, viewModel, confetti, snackbarHostState)
 }
+

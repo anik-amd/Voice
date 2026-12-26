@@ -37,6 +37,7 @@ internal class SleepTimerTracker(private val analytics: Analytics) {
           when (trigger) {
             RestartTrigger.ShakeWhileFading -> "shake_while_fading"
             RestartTrigger.ShakeAfterPause -> "shake_after_pause"
+            RestartTrigger.Motion -> "motion"
             RestartTrigger.Play -> "play"
           },
       ),
@@ -47,5 +48,6 @@ internal class SleepTimerTracker(private val analytics: Analytics) {
 internal enum class RestartTrigger {
   ShakeWhileFading,
   ShakeAfterPause,
+  Motion,
   Play,
 }

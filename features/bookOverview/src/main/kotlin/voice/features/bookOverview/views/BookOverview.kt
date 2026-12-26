@@ -64,6 +64,7 @@ import voice.core.data.BookCategory
 import voice.core.data.BookId
 import voice.core.strings.R as StringsR
 import voice.core.ui.PlayButton
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.VoiceTheme
 import voice.features.bookOverview.di.BookOverviewGraph
 import voice.features.bookOverview.overview.AuthorEntryViewState
@@ -307,7 +308,7 @@ internal fun BookOverview(
       }
     },
     snackbarHost = {
-      SnackbarHost(
+      ThemedSnackbarHost(
         hostState = snackbarHostState,
         // ux: the toolbar isn't the Scaffold's own, so the Scaffold doesn't keep the snackbar above
         // it
@@ -607,3 +608,4 @@ internal class BookOverviewPreviewParameterProvider :
       bookIds = List(bookCount) { BookId(Uuid.random().toString()) },
     )
 }
+

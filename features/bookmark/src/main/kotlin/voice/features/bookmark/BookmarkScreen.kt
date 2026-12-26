@@ -73,6 +73,7 @@ import voice.core.data.BookId
 import voice.core.strings.R
 import voice.core.ui.AuroraBackground
 import voice.core.ui.CenteredContent
+import voice.core.ui.ThemedSnackbarHost
 import voice.core.ui.CoverTheme
 import voice.core.ui.R as UiR
 import voice.core.ui.bookText
@@ -241,7 +242,7 @@ private fun BookmarkScreen(
     Scaffold(
       containerColor = Color.Transparent,
       contentColor = MaterialTheme.colorScheme.onSurface,
-      snackbarHost = { SnackbarHost(snackbarHostState) },
+      snackbarHost = { ThemedSnackbarHost(hostState = snackbarHostState) },
       topBar = {
         BookmarkTopBar(
           title = viewState.bookTitle,
@@ -489,3 +490,4 @@ private fun TabButton(
     }
   }
 }
+

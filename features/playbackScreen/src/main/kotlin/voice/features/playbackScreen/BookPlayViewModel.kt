@@ -297,6 +297,11 @@ class BookPlayViewModel(
     }
   }
 
+  fun onResetOnMotionChange(resetOnMotion: Boolean) {
+    updateSleepTimeViewState { it.copy(resetOnMotion = resetOnMotion) }
+    scope.launch { sleepTimerPreferenceStore.updateData { it.copy(resetOnMotion = resetOnMotion) } }
+  }
+
   fun onAcceptSleepTime(time: Duration) {
     updateSleepTimeViewState {
       sleepTimer.enable(TimedWithDuration(time))
@@ -321,7 +326,8 @@ class BookPlayViewModel(
         if (current is BookPlayDialogViewState.SleepTimer) {
           update(current.viewState)
         } else {
-          update(SleepTimerViewState(sleepTimerPreferenceStore.data.first().duration))
+          val preference = sleepTimerPreferenceStore.data.first()
+          update(SleepTimerViewState(preference.duration, preference.resetOnMotion))
         }
       dialogState.value = updated?.let(BookPlayDialogViewState::SleepTimer)
     }
@@ -471,6 +477,7 @@ class BookPlayViewModel(
             viewState =
               SleepTimerViewState(
                 customSleepTime = sleepTimerPreferenceStore.data.first().duration,
+                resetOnMotion = sleepTimerPreferenceStore.data.first().resetOnMotion,
               ),
           )
       }

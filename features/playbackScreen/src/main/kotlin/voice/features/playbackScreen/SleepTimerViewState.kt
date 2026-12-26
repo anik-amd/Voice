@@ -2,4 +2,7 @@ package voice.features.playbackScreen
 
 import kotlin.time.Duration
 
-data class SleepTimerViewState(val customSleepTime: Duration)
+data class SleepTimerViewState(
+  val customSleepTime: Duration,
+  val resetOnMotion: Boolean,
+)
