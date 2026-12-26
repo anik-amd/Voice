@@ -50,7 +50,33 @@ class ShakeDetectorImplTest {
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    shake(acceleration = SensorManager.GRAVITY_EARTH)
+    repeat(25) { index ->
+      send(
+        timestampMillis = index * 20L,
+        x = 0F,
+        z = SensorManager.GRAVITY_EARTH,
+      )
+    }
+    runCurrent()
+
+    assertFalse(detection.isCompleted)
+    detection.cancel()
+  }
+
+  @Test
+  fun `detect ignores a phone that is picked up and put down`() = runTest {
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    // A slow change of gravity alone must not read as motion, e.g. while rotating the phone.
+    repeat(25) { index ->
+      val tilt = index / 25F
+      send(
+        timestampMillis = index * 20L,
+        x = SensorManager.GRAVITY_EARTH * tilt,
+        z = SensorManager.GRAVITY_EARTH * (1 - tilt),
+      )
+    }
     runCurrent()
 
     assertFalse(detection.isCompleted)
@@ -67,6 +93,24 @@ class ShakeDetectorImplTest {
       send(
         timestampMillis = index * 20L,
         x = 13F * sin(2 * PI * 3 * seconds).toFloat(),
+        z = SensorManager.GRAVITY_EARTH,
+      )
+    }
+    runCurrent()
+
+    assertTrue(detection.isCompleted)
+  }
+
+  @Test
+  fun `a shake with the phone lying flat is detected`() = runTest {
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    // A hand shake on top of gravity only moves the reading by a few m/s² per sample.
+    repeat(20) { index ->
+      send(
+        timestampMillis = index * 20L,
+        x = if (index % 2 == 0) 3F else -3F,
         z = SensorManager.GRAVITY_EARTH,
       )
     }
@@ -117,10 +161,13 @@ class ShakeDetectorImplTest {
     sensorManager.sendSensorEventToListeners(event)
   }
 
-  private fun shake(acceleration: Float = 20F) {
+  private fun shake() {
     repeat(4) { index ->
       val event =
-        SensorEventBuilder.newBuilder(accelerometer, floatArrayOf(acceleration, 0F, 0F))
+        SensorEventBuilder.newBuilder(
+          accelerometer,
+          floatArrayOf(if (index % 2 == 0) 8F else -8F, 0F, SensorManager.GRAVITY_EARTH),
+        )
           .setTimestamp((index * 100).milliseconds.inWholeNanoseconds)
           .build()
       sensorManager.sendSensorEventToListeners(event)

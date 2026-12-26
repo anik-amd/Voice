@@ -626,8 +626,8 @@
     <string name="sleep_timer.dialog.action.decrement">縮短</string>
     <string name="sleep_timer.dialog.action.increment">延長</string>
     <string name="sleep_timer.dialog.minutes_short">分鐘</string>
-    <string name="sleep_timer.dialog.reset_on_motion">Reset on motion</string>
-    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer whenever your phone moves.</string>
+    <string name="sleep_timer.dialog.reset_on_motion">Shake to reset</string>
+    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer when you shake your phone.</string>
     <string name="sleep_timer.dialog.title">睡眠定時器</string>
     <string name="sleep_timer.end_of_chapter">本章結束時</string>
     <string name="time.relative.last_night">昨晚</string>

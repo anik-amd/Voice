@@ -1175,8 +1175,8 @@
     <!-- Short unit label for minutes, shown below a sleep timer preset number like "15". -->
     <string name="sleep_timer.dialog.minutes_short">min</string>
     <!-- Hint at the bottom of the sleep timer dialog. Before the timer runs out, the sound fades out over a few seconds. Shaking the phone then, or within 30 seconds after playback paused, restarts the timer. Pressing play (in the app, on headphones or in the notification) within those 30 seconds also restarts it. -->
-    <string name="sleep_timer.dialog.reset_on_motion">Reset on motion</string>
-    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer whenever your phone moves.</string>
+    <string name="sleep_timer.dialog.reset_on_motion">Shake to reset</string>
+    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer when you shake your phone.</string>
     <!-- Title of the sleep timer dialog. -->
     <string name="sleep_timer.dialog.title">Sleep timer</string>
     <!-- Sleep timer option and playback status for stopping at the end of a chapter. -->

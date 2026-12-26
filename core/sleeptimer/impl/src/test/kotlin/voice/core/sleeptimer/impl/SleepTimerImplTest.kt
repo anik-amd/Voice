@@ -403,4 +403,60 @@ class SleepTimerImplTest {
     assertEquals(expected = SleepTimerState.Disabled, actual = sleepTimer.state.value)
     verify(exactly = 0) { tracker.restarted(any()) }
   }
+  @Test
+  fun `with reset on motion a shake before the fade-out restarts the timer`() = testScope.runTest {
+    sleepTimerPreferenceStore.updateData { it.copy(resetOnMotion = true) }
+    sleepTimer.enable(SleepTimerMode.TimedWithDuration(10.seconds))
+    advanceTimeBy(5.seconds)
+    runCurrent()
+    assertTrue(shakeDetector.detecting)
+
+    shakeDetector.shake()
+    advanceTimeBy(500.milliseconds)
+    runCurrent()
+
+    assertEquals(
+      expected = SleepTimerState.Enabled.WithDuration(10.seconds),
+      actual = sleepTimer.state.value,
+    )
+    assertEquals(expected = 1F, actual = setVolumeSlots.last())
+    verify(exactly = 0) { playerController.pauseWithRewind(any()) }
+    verify { tracker.restarted(RestartTrigger.Motion) }
+    verify(exactly = 0) { tracker.restarted(RestartTrigger.ShakeWhileFading) }
+  }
+
+  @Test
+  fun `with reset on motion off a shake before the fade-out does not restart the timer`() =
+    testScope.runTest {
+      sleepTimerPreferenceStore.updateData { it.copy(resetOnMotion = false) }
+      sleepTimer.enable(SleepTimerMode.TimedWithDuration(10.seconds))
+      advanceTimeBy(5.seconds)
+      runCurrent()
+      assertFalse(shakeDetector.detecting)
+
+      shakeDetector.shake()
+      advanceTimeBy(500.milliseconds)
+      runCurrent()
+
+      assertEquals(
+        expected = SleepTimerState.Enabled.WithDuration(5.seconds),
+        actual = sleepTimer.state.value,
+      )
+      verify(exactly = 0) { tracker.restarted(any()) }
+    }
+
+  @Test
+  fun `with reset on motion the timer does not pause and wait for a shake when it ends`() =
+    testScope.runTest {
+      sleepTimerPreferenceStore.updateData { it.copy(resetOnMotion = true) }
+      sleepTimer.enable(SleepTimerMode.TimedWithDuration(3.seconds))
+      advanceTimeBy(4.seconds)
+      runCurrent()
+
+      assertEquals(expected = SleepTimerState.Disabled, actual = sleepTimer.state.value)
+      coVerify(exactly = 1) { playerController.pauseWithRewind(any()) }
+      verify(exactly = 0) { playerController.resumeLoadedBook() }
+    }
+
 }
+

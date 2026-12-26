@@ -663,8 +663,8 @@
     <string name="sleep_timer.dialog.action.decrement">நேரத்தைக் குறை</string>
     <string name="sleep_timer.dialog.action.increment">நேரத்தை அதிகரி</string>
     <string name="sleep_timer.dialog.minutes_short">நிமி</string>
-    <string name="sleep_timer.dialog.reset_on_motion">Reset on motion</string>
-    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer whenever your phone moves.</string>
+    <string name="sleep_timer.dialog.reset_on_motion">Shake to reset</string>
+    <string name="sleep_timer.dialog.reset_on_motion_summary">Restart the timer when you shake your phone.</string>
     <string name="sleep_timer.dialog.title">ஸ்லீப் டைமர்</string>
     <string name="sleep_timer.end_of_chapter">அத்தியாயத்தின் முடிவு</string>
     <string name="time.relative.last_night">நேற்றிரவு</string>
