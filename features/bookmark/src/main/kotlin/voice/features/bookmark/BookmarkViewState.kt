@@ -39,7 +39,7 @@ internal data class BookBarViewState(
 )
 
 @Serializable
-internal enum class BookmarkSort {
+enum class BookmarkSort {
   Recent,
   Story,
 }
@@ -120,3 +120,4 @@ internal sealed interface BookmarkViewEffect {
 
   data class Export(val markdown: String, val fileName: String) : BookmarkViewEffect
 }
+
