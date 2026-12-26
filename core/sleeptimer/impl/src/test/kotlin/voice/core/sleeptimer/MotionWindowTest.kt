@@ -18,13 +18,15 @@ class MotionWindowTest {
 
   @Test
   fun `a single jolt is not movement`() {
-    val results = (0 until 25).map { index -> window.add((index * 20).milliseconds, moving = index < 4) }
+    val results =
+      (0 until 25).map { index -> window.add((index * 20).milliseconds, moving = index < 4) }
     assertFalse(results.any { it })
   }
 
   @Test
   fun `a phone that is only now and then accelerated is not moving`() {
-    val results = (0 until 30).map { index -> window.add((index * 20).milliseconds, moving = index % 4 == 0) }
+    val results =
+      (0 until 30).map { index -> window.add((index * 20).milliseconds, moving = index % 4 == 0) }
     assertFalse(results.any { it })
   }
 

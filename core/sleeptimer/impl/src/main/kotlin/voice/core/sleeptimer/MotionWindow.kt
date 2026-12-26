@@ -4,9 +4,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Looks for sustained movement rather than a single jolt. A phone being set down produces one spike,
- * while moving in bed keeps producing movement, so enough of the samples inside the window have to
- * carry acceleration and they have to span a short stretch of time.
+ * Looks for sustained movement rather than a single jolt. A phone being set down produces one
+ * spike, while moving in bed keeps producing movement, so enough of the samples inside the window
+ * have to carry acceleration and they have to span a short stretch of time.
  */
 internal class MotionWindow {
 
@@ -45,4 +45,3 @@ internal class MotionWindow {
     const val MIN_MOVING_SHARE = 0.5
   }
 }
-
