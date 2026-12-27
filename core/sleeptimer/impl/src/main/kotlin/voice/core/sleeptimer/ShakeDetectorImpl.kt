@@ -73,6 +73,6 @@ private class Motion {
 
     // platform: m/s2 on top of gravity. A phone lying still sits well below this; resting it on the
     // mattress and shifting around in bed both reach it.
-    const val ACCELERATION_THRESHOLD = 0.04F
+    const val ACCELERATION_THRESHOLD = 0.06F
   }
 }
