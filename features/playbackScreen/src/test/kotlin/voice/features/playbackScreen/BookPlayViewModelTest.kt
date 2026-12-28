@@ -167,7 +167,8 @@ class BookPlayViewModelTest {
   fun sleepTimerValueChanging() = scope.runTest {
     fun assertDialogSleepTime(expected: Duration) {
       assertEquals(
-        expected = BookPlayDialogViewState.SleepTimer(SleepTimerViewState(expected)),
+        expected =
+          BookPlayDialogViewState.SleepTimer(SleepTimerViewState(expected, resetOnMotion = false)),
         actual = viewModel.dialogState.value,
       )
     }
