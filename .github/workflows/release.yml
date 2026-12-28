@@ -43,6 +43,21 @@ jobs:
             exit 1
           fi
 
+      # The fork has no Play account. Without the Play secrets the release is FOSS only.
+      - name: Check Play access
+        id: play
+        env:
+          PLAY_SIGNING_KEYSTORE: ${{ secrets.PLAY_SIGNING_KEYSTORE }}
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+        run: |
+          if [[ -n "$PLAY_SIGNING_KEYSTORE" && -n "$PLAY_SERVICE_ACCOUNT" && -n "$GOOGLE_SERVICES" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "The Play secrets are not set. This release has no Play build."
+          fi
+
       - uses: actions/setup-node@v7
         with:
           node-version: '26'
@@ -64,16 +79,24 @@ jobs:
       - name: Setup Signing
         env:
           PLAY_SIGNING_KEYSTORE: ${{ secrets.PLAY_SIGNING_KEYSTORE }}
-          GITHUB_SIGNING_KEYSTORE: ${{ secrets.GH_SIGNING_KEYSTORE }}
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
-        run: ./scripts/ci_signing_setup.sh
+          GITHUB_SIGNING_KEYSTORE: ${{ secrets.GH_SIGNING_KEYSTORE }}
+          GITHUB_SIGNING_STORE_PASSWORD: ${{ secrets.GH_SIGNING_STORE_PASSWORD }}
+          GITHUB_SIGNING_KEY_ALIAS: ${{ secrets.GH_SIGNING_KEY_ALIAS }}
+          GITHUB_SIGNING_KEY_PASSWORD: ${{ secrets.GH_SIGNING_KEY_PASSWORD }}
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+        run: ./scripts/ci_release_signing.sh
 
       - name: Setup Play Access
+        if: steps.play.outputs.enabled == 'true'
         env:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
         run: ./scripts/ci_setup_play_access.sh
 
       - name: Build Play AAB
+        if: steps.play.outputs.enabled == 'true'
         env:
           PLAY_SIGNING_STORE_PASSWORD: ${{ secrets.PLAY_SIGNING_STORE_PASSWORD }}
           PLAY_SIGNING_KEY_ALIAS: ${{ secrets.PLAY_SIGNING_KEY_ALIAS }}
@@ -91,24 +114,27 @@ jobs:
 
       # The GitHub key is the app signing key of Play, so listeners can switch between both APKs and Play.
       - name: Build GitHub APKs
-        env:
-          GITHUB_SIGNING_STORE_PASSWORD: ${{ secrets.GH_SIGNING_STORE_PASSWORD }}
-          GITHUB_SIGNING_KEY_ALIAS: ${{ secrets.GH_SIGNING_KEY_ALIAS }}
-          GITHUB_SIGNING_KEY_PASSWORD: ${{ secrets.GH_SIGNING_KEY_PASSWORD }}
         run: |
-          ./gradlew :app:assembleFossRelease :app:assemblePlayRelease \
+          tasks=:app:assembleFossRelease
+          if [[ "${{ steps.play.outputs.enabled }}" == "true" ]]; then
+            tasks="$tasks :app:assemblePlayRelease"
+          fi
+          ./gradlew $tasks \
             -Pvoice.versionName="${{ steps.tag.outputs.version_name }}" \
             -Pvoice.versionCode="${{ steps.tag.outputs.version_code }}" \
-            -Pandroid.injected.signing.store.file="$PWD/signing/free/signing.keystore" \
-            -Pandroid.injected.signing.store.password="$GITHUB_SIGNING_STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$GITHUB_SIGNING_KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$GITHUB_SIGNING_KEY_PASSWORD"
+            -Pandroid.injected.signing.store.file="$PWD/signing/release/signing.keystore" \
+            -Pandroid.injected.signing.store.password="$RELEASE_SIGNING_STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$RELEASE_SIGNING_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$RELEASE_SIGNING_KEY_PASSWORD"
           mkdir -p artifacts
           cp app/build/outputs/apk/foss/release/app-foss-release.apk artifacts/voice-foss-release.apk
-          cp app/build/outputs/apk/play/release/app-play-release.apk artifacts/voice-release.apk
+          if [[ -f app/build/outputs/apk/play/release/app-play-release.apk ]]; then
+            cp app/build/outputs/apk/play/release/app-play-release.apk artifacts/voice-release.apk
+          fi
 
       # Only the internal track, so the build is on Play. The Promote to Play workflow sends it to review.
       - name: Upload to INTERNAL
+        if: steps.play.outputs.enabled == 'true'
         run: ./scripts/play.ts upload-internal artifacts/app-play-release.aab
 
       # Obtainium keeps the chosen APK by position and IzzyOnDroid takes the first *release.apk, so upload the FOSS APK alone first.
@@ -121,7 +147,9 @@ jobs:
             --draft \
             --notes-file .github/release_notes_template.md \
             --target "$GITHUB_SHA"
-          gh release upload "${{ steps.tag.outputs.tag }}" artifacts/voice-release.apk
+          if [[ -f artifacts/voice-release.apk ]]; then
+            gh release upload "${{ steps.tag.outputs.tag }}" artifacts/voice-release.apk
+          fi
 
       # Once Play has the version code it can't be released again, so keep the builds to finish by hand.
       - uses: actions/upload-artifact@v7
