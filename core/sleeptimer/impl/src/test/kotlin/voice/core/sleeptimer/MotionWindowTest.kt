@@ -14,7 +14,8 @@ class MotionWindowTest {
   fun `sustained movement is reported once it spans the minimum window`() {
     val results = (0 until 15).map { index -> window.add((index * 20).milliseconds, moving = true) }
 
-    // Six samples are collected first, then the movement has to span 200 ms before it counts.
+    // product: Six samples are collected first, then the movement has to span 200 ms before it
+    // counts.
     assertFalse(results.take(10).any { it })
     assertTrue(results.drop(10).all { it })
   }

@@ -30,13 +30,13 @@ function parseVersion(version: string): Version | undefined {
   return split.length === 3 ? { major: split[0]!, minor: split[1]!, patch: split[2]! } : undefined;
 }
 
-// "26.12.5" and "26.12.5-5449966" both give "26.12.5". "personal" gives undefined.
+// format: "26.12.5" and "26.12.5-5449966" both give "26.12.5". "personal" gives undefined.
 function officialVersion(tag: string): string | undefined {
   const version = parseVersion(tag);
   return version ? versionString(version) : undefined;
 }
 
-// Counts "26.12.5-patch-2" and the variants that a draft or a hand-made tag can produce,
+// format: Counts "26.12.5-patch-2" and the variants that a draft or a hand-made tag can produce,
 // like "26.12.5-patch-02" or "26.12.5-patch-2-draft".
 function patchNumber(tag: string, official: string): number | undefined {
   const prefix = `${official}-patch-`;
