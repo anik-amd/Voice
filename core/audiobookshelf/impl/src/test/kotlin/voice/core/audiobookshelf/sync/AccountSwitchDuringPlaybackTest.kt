@@ -27,7 +27,6 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.runner.RunWith
 import retrofit2.Response
 import voice.core.audiobookshelf.MemoryBookRepository
-import voice.core.audiobookshelf.MemoryDataStore
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.account.Preferences
 import voice.core.audiobookshelf.account.PreferencesStore
@@ -43,14 +42,16 @@ import voice.core.data.BookCategory
 import voice.core.data.store.CurrentBookStore
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.ListeningTime
+import voice.core.playback.LoadedProgressResult
 import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.PlayerController
 import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
+import voice.core.store.Store
 
 @RunWith(AndroidJUnit4::class)
 class AccountSwitchDuringPlaybackTest {
-  private val accounts = AccountStore(MemoryDataStore(testAccount))
+  private val accounts = AccountStore(Store(testAccount))
   private val other = testAccount.copy(userId = "other")
   private val api =
     mockk<AudiobookshelfApi> {
@@ -61,9 +62,9 @@ class AccountSwitchDuringPlaybackTest {
   private val http = mockk<AudiobookshelfHttp> { every { authenticatedApi(any()) } returns api }
   private val book = serverBook("item")
   private val second = serverBook("second")
-  private val selection = CurrentBookStore(MemoryDataStore(book.id)) { true }
+  private val selection = CurrentBookStore(Store(book.id)) { true }
   private val repo = MemoryBookRepository(book, second)
-  private val synced = spyk(SyncedProgressStore(MemoryDataStore(emptyMap())))
+  private val synced = spyk(SyncedProgressStore(Store(emptyMap())))
   private val playState =
     MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
   private val states = PlayStateManager(playState)
@@ -83,9 +84,9 @@ class AccountSwitchDuringPlaybackTest {
         repo,
         PlaybackCoordinator(states, mockk(relaxUnitFun = true)),
         mockk {
-          coEvery { applyIfLoaded(any()) } returns null
+          coEvery { applyIfLoaded(any()) } returns LoadedProgressResult.NotLoaded
         },
-        LastPlaybackSpeedStore(MemoryDataStore(1F)),
+        LastPlaybackSpeedStore(Store(1F)),
       ),
       accounts,
     )
@@ -617,7 +618,7 @@ class AccountSwitchDuringPlaybackTest {
     ListeningSessionReporter(
         http,
         accounts,
-        PreferencesStore(MemoryDataStore(Preferences(deviceId = "local"))),
+        PreferencesStore(Store(Preferences(deviceId = "local"))),
         selection,
         states,
         listening,

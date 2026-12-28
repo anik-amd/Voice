@@ -1,20 +1,22 @@
 package voice.features.bookOverview.survey
 
-import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.binding
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
-import voice.core.datastore.VoiceDataStoreFactory
+import voice.core.store.Store
+import voice.core.store.StoreFactory
 
 @SingleIn(AppScope::class)
-class HandledSurveysStore(store: DataStore<Map<String, Long>>) :
-  DataStore<Map<String, Long>> by store {
+@ContributesIntoSet(AppScope::class, binding = binding<Store<*>>())
+class HandledSurveysStore(store: Store<Map<String, Long>>) : Store<Map<String, Long>> by store {
 
   @Inject
   constructor(
-    factory: VoiceDataStoreFactory,
+    factory: StoreFactory,
   ) : this(
     factory.create(
       serializer = MapSerializer(String.serializer(), Long.serializer()),

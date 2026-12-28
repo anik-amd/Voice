@@ -20,7 +20,6 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.runner.RunWith
 import voice.core.audiobookshelf.MemoryBookRepository
-import voice.core.audiobookshelf.MemoryDataStore
 import voice.core.audiobookshelf.account.Account
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.account.AudiobookshelfAccount
@@ -51,10 +50,12 @@ import voice.core.data.repo.BookmarkRepo
 import voice.core.data.repo.ChapterRepo
 import voice.core.data.store.CurrentBookStore
 import voice.core.playback.LastPlaybackSpeedStore
+import voice.core.playback.LoadedProgressResult
 import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.PlayerController
 import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
+import voice.core.store.Store
 
 @RunWith(AndroidJUnit4::class)
 class AccountSwitchTest {
@@ -64,15 +65,15 @@ class AccountSwitchTest {
   private val otherServer = MockWebServer().apply { start() }
   private val elsewhere = first.copy(serverUrl = otherServer.url("/").toString())
   private val item = item(listOf(track(1, 0.0, 600.0, "book.mp3")))
-  private val accounts = AccountStore(MemoryDataStore<Account?>(null))
-  private val current = CurrentBookStore(MemoryDataStore<BookId?>(null)) { true }
+  private val accounts = AccountStore(Store<Account?>(null))
+  private val current = CurrentBookStore(Store<BookId?>(null)) { true }
   private val http = AudiobookshelfHttp(accounts, OkHttpClient())
   private val legacy =
     streamedBook("abs://item/item", "abs://item/item/track/1/ino1").update {
       it.copy(status = BookCategory.CURRENT, isActive = false, positionInChapter = 25_000)
     }
-  private val progress = SyncedProgressStore(MemoryDataStore(emptyMap()))
-  private val titles = SyncedBookmarksStore(MemoryDataStore(emptyMap()))
+  private val progress = SyncedProgressStore(Store(emptyMap()))
+  private val titles = SyncedBookmarksStore(Store(emptyMap()))
   private val stored = MemoryBookRepository(book(first), book(second), book(elsewhere), legacy)
   private val books =
     object : BookRepository by stored {
@@ -146,12 +147,12 @@ class AccountSwitchTest {
         RemoteProgressImpl(
           books,
           PlaybackCoordinator(state, mockk(relaxUnitFun = true)),
-          mockk { coEvery { applyIfLoaded(any()) } returns null },
-          LastPlaybackSpeedStore(MemoryDataStore(1F)),
+          mockk { coEvery { applyIfLoaded(any()) } returns LoadedProgressResult.NotLoaded },
+          LastPlaybackSpeedStore(Store(1F)),
         ),
         accounts,
       ),
-      BookmarkSync(http, books, bookmarks, titles, accounts),
+      BookmarkSync(http, bookmarks, titles, accounts),
       downloads,
       player,
       mockk(),

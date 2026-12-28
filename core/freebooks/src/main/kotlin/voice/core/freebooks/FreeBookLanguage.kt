@@ -1,14 +1,16 @@
 package voice.core.freebooks
 
-import androidx.datastore.core.DataStore
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import dev.zacsweers.metro.binding
 import java.util.Locale
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
-import voice.core.datastore.VoiceDataStoreFactory
+import voice.core.store.Store
+import voice.core.store.StoreFactory
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -37,12 +39,12 @@ enum class FreeBookLanguage(val code: String) {
 }
 
 @SingleIn(AppScope::class)
-class FreeBookLanguageStore(store: DataStore<FreeBookLanguage>) :
-  DataStore<FreeBookLanguage> by store {
+@ContributesIntoSet(AppScope::class, binding = binding<Store<*>>())
+class FreeBookLanguageStore(store: Store<FreeBookLanguage>) : Store<FreeBookLanguage> by store {
 
   @Inject
   constructor(
-    factory: VoiceDataStoreFactory,
+    factory: StoreFactory,
   ) : this(
     factory.create(
       serializer = FreeBookLanguage.serializer(),

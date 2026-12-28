@@ -29,7 +29,6 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Before
 import voice.core.audiobookshelf.MemoryBookRepository
-import voice.core.audiobookshelf.MemoryDataStore
 import voice.core.audiobookshelf.account.Account
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.account.SyncedProgress
@@ -46,12 +45,13 @@ import voice.core.data.repo.BookRepository
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.LivePlaybackState
 import voice.core.playback.LoadedBookProgress
+import voice.core.playback.LoadedProgressResult
 import voice.core.playback.PlaybackCoordinator
 import voice.core.playback.PlayerController
 import voice.core.playback.RemotePosition
-import voice.core.playback.RemotePositionResult
 import voice.core.playback.RemoteProgressImpl
 import voice.core.playback.playstate.PlayStateManager
+import voice.core.store.Store
 
 class ProgressSyncTest {
 
@@ -65,14 +65,14 @@ class ProgressSyncTest {
     )
   private val chapters by lazy { item.chapters(account)!! }
   private val bookId by lazy { account.bookId("item") }
-  private val syncedProgress = MemoryDataStore<Map<String, SyncedProgress>>(emptyMap())
+  private val syncedProgress = Store<Map<String, SyncedProgress>>(emptyMap())
   private val playState =
     MutableStateFlow<PlayStateManager.PlayState>(PlayStateManager.PlayState.Paused)
   private val playStateManager = PlayStateManager(playState)
   private val coordinator = PlaybackCoordinator(playStateManager, mockk(relaxUnitFun = true))
   private val loadedProgress =
     mockk<LoadedBookProgress> {
-      coEvery { applyIfLoaded(any()) } returns null
+      coEvery { applyIfLoaded(any()) } returns LoadedProgressResult.NotLoaded
     }
 
   @Before
@@ -118,7 +118,7 @@ class ProgressSyncTest {
             lastPlayedAt = playedAt,
           )
         }
-        RemotePositionResult.Applied
+        LoadedProgressResult.Saved
       }
     val sync = progressSync(repo)
     val progress = listOf(serverProgress(currentTime = 80.0, lastUpdate = 10))
@@ -687,7 +687,7 @@ class ProgressSyncTest {
 
   @Test
   fun `a position the player rejects is neither saved nor marked as synced`() = runTest {
-    assertEquals(0, syncRemotePosition { RemotePositionResult.LocalChange }.position)
+    assertEquals(0, syncRemotePosition { LoadedProgressResult.Rejected }.position)
     assertNull(syncedProgress.data.first()[bookId.value])
   }
 
@@ -715,7 +715,7 @@ class ProgressSyncTest {
   fun `a loaded book keeps playing when playback starts during sync`() = runTest {
     val stored = syncRemotePosition {
       playState.value = PlayStateManager.PlayState.Playing(bookId)
-      null
+      LoadedProgressResult.NotLoaded
     }
 
     assertEquals(0, stored.position)
@@ -730,7 +730,7 @@ class ProgressSyncTest {
     coEvery { loadedProgress.applyIfLoaded(match { it.book == second }) } coAnswers
       {
         playState.value = PlayStateManager.PlayState.Playing(first.id)
-        null
+        LoadedProgressResult.NotLoaded
       }
 
     progressSync(repo)
@@ -752,7 +752,7 @@ class ProgressSyncTest {
   fun `a loaded book keeps a seek during sync`() = runTest {
     val stored = syncRemotePosition { repo ->
       repo.updateBook(bookId) { it.copy(status = BookCategory.CURRENT, positionInChapter = 25_000) }
-      null
+      LoadedProgressResult.NotLoaded
     }
 
     assertEquals(25_000, stored.position)
@@ -763,7 +763,7 @@ class ProgressSyncTest {
   fun `a play at the same place during the sync keeps its place`() = runTest {
     val stored = syncRemotePosition { repo ->
       repo.updateBook(bookId) { it.copy(lastPlayedAt = Instant.fromEpochMilliseconds(5)) }
-      null
+      LoadedProgressResult.NotLoaded
     }
 
     assertEquals(0, stored.position)
@@ -771,7 +771,7 @@ class ProgressSyncTest {
   }
 
   private suspend fun syncRemotePosition(
-    apply: suspend (BookRepository) -> RemotePositionResult?,
+    apply: suspend (BookRepository) -> LoadedProgressResult,
   ): Book {
     val book = book(positionMs = 0)
     val repo = MemoryBookRepository(book)
@@ -961,7 +961,7 @@ class ProgressSyncTest {
     repo: BookRepository,
     playerController: PlayerController = player(),
   ): ProgressSync {
-    val accountStore = AccountStore(MemoryDataStore(account))
+    val accountStore = AccountStore(Store(account))
     return ProgressSync(
       http = AudiobookshelfHttp(accountStore, OkHttpClient()),
       accountStore = accountStore,
@@ -974,7 +974,7 @@ class ProgressSyncTest {
           repo,
           coordinator,
           loadedProgress,
-          LastPlaybackSpeedStore(MemoryDataStore(1.75F)),
+          LastPlaybackSpeedStore(Store(1.75F)),
         ),
     )
   }

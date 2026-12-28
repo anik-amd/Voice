@@ -47,6 +47,7 @@ import voice.core.playback.LivePlaybackState
 import voice.core.playback.PlayerController
 import voice.core.playback.playstate.PlayStateManager
 import voice.core.sleeptimer.SleepTimerState
+import voice.core.store.Store
 import voice.core.ui.formatTime
 import voice.navigation.Navigator
 
@@ -92,7 +93,7 @@ class BookmarkViewModelTest {
   private fun viewModel(
     editBookmarkId: String? = null,
     lastPlaybackSpeed: Float = 1F,
-    historyTabOpenStore: MemoryDataStore<Boolean> = MemoryDataStore(true),
+    historyTabOpenStore: Store<Boolean> = Store(true),
   ) =
     BookmarkViewModel(
       bookRepository =
@@ -116,7 +117,7 @@ class BookmarkViewModelTest {
       dispatcherProvider =
         DispatcherProvider(scope.coroutineContext, scope.coroutineContext, scope.coroutineContext),
       kioskModeFeatureFlag = KioskModeFeatureFlag(MemoryFeatureFlag(false)),
-      lastPlaybackSpeedStore = LastPlaybackSpeedStore(MemoryDataStore(lastPlaybackSpeed)),
+      lastPlaybackSpeedStore = LastPlaybackSpeedStore(Store(lastPlaybackSpeed)),
       historyTabOpenStore = HistoryTabOpenStore(historyTabOpenStore),
       bookmarkSortStore = BookmarkSortStore(MemoryDataStore(BookmarkSort.Recent)),
       analytics = analytics,
@@ -156,7 +157,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `picking a tab keeps it for next time`() {
-    val store = MemoryDataStore(true)
+    val store = Store(true)
     val viewModel = viewModel(historyTabOpenStore = store)
     viewModel.test {
       awaitState()
@@ -169,7 +170,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `the screen opens on the bookmarks when they were open last`() {
-    viewModel(historyTabOpenStore = MemoryDataStore(false)).test {
+    viewModel(historyTabOpenStore = Store(false)).test {
       assertEquals(expected = BookmarkTab.Bookmarks, actual = awaitState().tab)
     }
   }
@@ -228,24 +229,40 @@ class BookmarkViewModelTest {
   }
 
   @Test
-  fun `editing a note keeps the position and kind that changed before the screen refreshed`() {
+  fun `a chapter change cancels a nudge but keeps the local note and the new kind`() {
     val bookmark = testBookmark(signal, 2.minutes, title = "Static")
-    val moved =
-      bookmark.copy(
-        chapterId = arrival.id,
-        time = 3.minutes.inWholeMilliseconds,
-        kind = Bookmark.Kind.Favorite,
-      )
+    val moved = bookmark.copy(chapterId = arrival.id, kind = Bookmark.Kind.Favorite)
     bookmarkRepo.bookmarks.value = listOf(bookmark)
     val viewModel = viewModel(editBookmarkId = bookmark.id.value.toString())
     viewModel.test {
       awaitState { it.editor != null }
       viewModel.onNoteChange("Signal")
-      bookmarkRepo.bookmarks.value = listOf(moved)
+      viewModel.onMoveEarlier()
       viewModel.onEditorDone()
+      bookmarkRepo.bookmarks.value = listOf(moved)
       scope.testScheduler.advanceUntilIdle()
       assertEquals(
         expected = listOf(moved.copy(title = "Signal")),
+        actual = bookmarkRepo.bookmarks.value,
+      )
+    }
+  }
+
+  @Test
+  fun `a time change cancels a nudge but keeps the local kind and the new note`() {
+    val bookmark = testBookmark(signal, 2.minutes, title = "Static")
+    val moved = bookmark.copy(title = "Signal", time = 3.minutes.inWholeMilliseconds)
+    bookmarkRepo.bookmarks.value = listOf(bookmark)
+    val viewModel = viewModel(editBookmarkId = bookmark.id.value.toString())
+    viewModel.test {
+      awaitState { it.editor != null }
+      viewModel.onKindChange(Bookmark.Kind.Quote)
+      viewModel.onMoveEarlier()
+      viewModel.onEditorDone()
+      bookmarkRepo.bookmarks.value = listOf(moved)
+      scope.testScheduler.advanceUntilIdle()
+      assertEquals(
+        expected = listOf(moved.copy(kind = Bookmark.Kind.Quote)),
         actual = bookmarkRepo.bookmarks.value,
       )
     }
@@ -574,7 +591,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `player, the screen was last left on history, open bookmarks and history, history seen`() {
-    viewModel(historyTabOpenStore = MemoryDataStore(true)).test {
+    viewModel(historyTabOpenStore = Store(true)).test {
       awaitState()
       assertEquals(expected = listOf("history"), actual = tabsSeen())
     }
@@ -582,7 +599,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `player, the screen was last left on bookmarks, open bookmarks and history, bookmarks seen`() {
-    viewModel(historyTabOpenStore = MemoryDataStore(false)).test {
+    viewModel(historyTabOpenStore = Store(false)).test {
       awaitState()
       assertEquals(expected = listOf("bookmarks"), actual = tabsSeen())
     }
@@ -590,7 +607,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `bookmarks tab, switch to the history tab, history seen`() {
-    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(false))
+    val viewModel = viewModel(historyTabOpenStore = Store(false))
     viewModel.test {
       awaitState()
       viewModel.onTabChange(BookmarkTab.History)
@@ -601,7 +618,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `history tab, switch to the bookmarks tab, bookmarks seen`() {
-    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    val viewModel = viewModel(historyTabOpenStore = Store(true))
     viewModel.test {
       awaitState()
       viewModel.onTabChange(BookmarkTab.Bookmarks)
@@ -612,7 +629,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `the tab seen counts once when the same tab is tapped again`() {
-    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    val viewModel = viewModel(historyTabOpenStore = Store(true))
     viewModel.test {
       awaitState()
       viewModel.onTabChange(BookmarkTab.History)
@@ -622,7 +639,7 @@ class BookmarkViewModelTest {
 
   @Test
   fun `the screen comes back after a rotation, the tab seen counts once`() = scope.runTest {
-    val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
+    val viewModel = viewModel(historyTabOpenStore = Store(true))
     val firstComposition = Job(backgroundScope.coroutineContext[Job])
     CoroutineScope(backgroundScope.coroutineContext + firstComposition)
       .launchStartedMolecule { viewModel.viewState() }
